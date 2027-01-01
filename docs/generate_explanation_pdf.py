@@ -109,7 +109,7 @@ story.append(table([
 
 story.append(p("4. What Is BERT, in Simple Words?", h1))
 story.append(p("BERT is a language model created by Google. Its full name is Bidirectional Encoder Representations from Transformers. In simple words, BERT reads a full sentence and understands every word from its context - the words before and after it. Older models read text in one direction only, so they missed half the meaning."))
-story.append(p("BERT was first pre-trained on a very large amount of English text, so it learned grammar, meaning and context. After that, it can be fine-tuned, which means trained a little more, for one specific task. In this project, BERT was fine-tuned on labelled real and fake news articles from the WELFake dataset, so it learned the writing patterns that usually separate real reporting from fake stories."))
+story.append(p("BERT was first pre-trained on a very large amount of English text, so it learned grammar, meaning and context. After that, it can be fine-tuned, which means trained a little more, for one specific task. In this project, BERT was fine-tuned on labelled real and fake news articles, so it learned the writing patterns that usually separate real reporting from fake stories. After the verdict, the app also does source verification: it searches the web for matching coverage and shows which known news sources reported the same story, with links."))
 story.append(p("When you give text to the model, the tokenizer first splits it into tokens, which are small word pieces, and converts them into numbers. BERT processes these numbers and outputs two scores, one for REAL and one for FAKE. A softmax function converts the scores into probabilities that add up to 100 percent. The higher probability becomes the verdict, and that probability is shown as the confidence."))
 
 story.append(p("5. How Each Input Type Works", h1))
@@ -168,8 +168,8 @@ story.append(p("The BERT model was trained on English news, so Hindi input needs
 
 story.append(p("10. Limitations", h1))
 story += bullets([
-    "The model judges writing patterns, not facts. It does not search the internet or verify events, so the verdict is a helpful signal, not a guaranteed fact-check.",
-    "The default model was trained mainly on English news from the WELFake dataset. Other languages, regions and very recent events may score poorly.",
+    "The BERT model judges writing patterns, not facts. The app therefore adds a source-verification cross-check that searches for matching coverage on known outlets, but even together the result is a helpful signal, not a guaranteed fact-check.",
+    "The default model was trained mainly on English news. Other languages, regions, very recent events and short one-line opinions may score poorly; full article text works best.",
     "OCR quality depends on image clarity. Blurry screenshots produce poor text and weaker results.",
     "Voice and video accuracy depends on audio quality and the Whisper model size.",
     "Some news websites block automated fetching, so the URL checker cannot read every link.",
@@ -197,7 +197,7 @@ qa = [
     ("How does the model decide REAL or FAKE?",
      "The model outputs two scores. Softmax converts them into probabilities, for example REAL 92 percent and FAKE 8 percent. The higher probability is the verdict and also the confidence."),
     ("Which dataset and label mapping are used?",
-     "The default model was fine-tuned on the WELFake dataset, which contains about 72,000 news articles. Label 0 means Real and label 1 means Fake. I verified this from the model config file."),
+     "The default model is ahmednawaz8813/BERT_Fine_Tuned on Hugging Face, a fine-tuned bert-base-uncased. Label 0 means Fake and label 1 means Real. I tested several public models on labelled real and fake examples and chose the one that separated them correctly, including Indian news such as the ISRO Chandrayaan-3 landing."),
     ("How do image, voice and video inputs work if BERT only reads text?",
      "Each format is first converted to text. Images go through OCR, voice through speech-to-text, and video through both speech transcription and OCR on frames. After conversion, everything follows the same BERT path."),
     ("Why did you add a TF-IDF baseline?",
@@ -211,7 +211,7 @@ qa = [
     ("What was the hardest part?",
      "Handling five input formats in one app and managing heavy models. BERT and Whisper are loaded lazily and cached, so the app stays usable even on free hosting."),
     ("How would you improve this project?",
-     "Train on a larger and more recent dataset, add direct Hindi support with a multilingual model, verify claims against trusted sources, and analyse images for editing signs."),
+     "Train on a larger and more recent dataset, add direct Hindi support with a multilingual model, deepen the source-verification cross-check, and analyse images for editing signs."),
 ]
 for question, answer in qa:
     story.append(p(f"<b>Q: {question}</b>", h2))
@@ -222,13 +222,13 @@ story.append(p("\"My project is a Fake News Detection system built with BERT. Fa
 
 story.append(p("14. Three-Minute Explanation Script", h1))
 story.append(p("\"The problem I worked on is fake news. It spreads quickly on social media, and most of the time it comes as a screenshot, a forwarded video or a voice note. A person cannot easily judge whether it is true. So I built an application that gives a quick first check for news in any format.\""))
-story.append(p("\"The core model is BERT, a language model by Google that understands words from their full context. The model I use was fine-tuned on the WELFake dataset of about 72,000 labelled news articles, where label 0 means Real and label 1 means Fake. When text is given, it is cleaned, split into tokens, passed through BERT, and softmax converts the output scores into REAL and FAKE probabilities. The app shows the verdict, the confidence, and the full probability breakdown.\""))
+story.append(p("\"The core model is BERT, a language model by Google that understands words from their full context. The model I use is a fine-tuned BERT where label 0 means Fake and label 1 means Real, and after the verdict the app cross-checks the claim against coverage on known news sources. When text is given, it is cleaned, split into tokens, passed through BERT, and softmax converts the output scores into REAL and FAKE probabilities. The app shows the verdict, the confidence, and the full probability breakdown.\""))
 story.append(p("\"For other formats, everything is converted to text first. Images are read with Tesseract OCR. Voice recordings and audio files are transcribed with faster-whisper. For video, ffmpeg extracts the audio for transcription and OpenCV samples frames so OCR can read on-screen text. For a news URL, the app fetches the article and extracts the main text automatically. Hindi and Hinglish input is detected and translated to English before classification, because the model was trained on English news.\""))
 story.append(p("\"I also added features that make the project more complete. A TF-IDF and Logistic Regression baseline runs next to BERT so users can compare a classical model with a transformer model. A source credibility hint recognises well-known outlets for URL checks. Every check can be downloaded as a PDF report, and the app keeps a session history. The project is built with Streamlit, deployed on Streamlit Community Cloud, and the code is organised into modules for classification, OCR, transcription, video, URL extraction, translation and reporting. A training script is included so the model can be fine-tuned on a new dataset.\""))
-story.append(p("\"The main limitation is that the model judges writing patterns, not facts, so it is a helpful signal and not a guaranteed fact-check. In future, I want to train on a larger and more recent dataset, support Hindi directly with a multilingual model, and verify claims against trusted sources. Thank you.\""))
+story.append(p("\"The main limitation is that the model judges writing patterns, not facts, so it is a helpful signal and not a guaranteed fact-check. In future, I want to train on a larger and more recent dataset, support Hindi directly with a multilingual model, and make the source verification deeper. Thank you.\""))
 
 story.append(Spacer(1, 10 * mm))
-story.append(p("Model credit: chathurab1120/bert-fake-news-detector on Hugging Face, fine-tuned from bert-base-uncased on the WELFake dataset. Project by Pururaj Chauhan.", body))
+story.append(p("Model credit: ahmednawaz8813/BERT_Fine_Tuned on Hugging Face, fine-tuned from bert-base-uncased. Project by Pururaj Chauhan.", body))
 
 doc = SimpleDocTemplate(OUT, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm,
                         topMargin=16 * mm, bottomMargin=16 * mm,
