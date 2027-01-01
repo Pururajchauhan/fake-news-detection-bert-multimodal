@@ -137,7 +137,10 @@ def show_verdict(text: str, source_label: str, domain: str = ""):
             if match.snippet:
                 st.caption(match.snippet[:220])
     elif verification:
-        st.warning(verification["summary"])
+        if verification.get("status") == "search_failed":
+            st.info(verification["summary"])
+        else:
+            st.warning(verification["summary"])
     else:
         st.caption("Source verification could not run right now.")
 
