@@ -22,9 +22,10 @@ def test_clean_text_empty():
 
 
 def test_default_label_mapping():
-    # Verified from chathurab1120/bert-fake-news-detector config.json id2label.
-    assert DEFAULT_ID2LABEL == {0: "REAL", 1: "FAKE"}
-    assert DEFAULT_MODEL_NAME == "chathurab1120/bert-fake-news-detector"
+    # ahmednawaz8813/BERT_Fine_Tuned: label 0 = Fake, label 1 = Real
+    # (model card, confirmed by testing on labelled examples).
+    assert DEFAULT_ID2LABEL == {0: "FAKE", 1: "REAL"}
+    assert DEFAULT_MODEL_NAME == "ahmednawaz8813/BERT_Fine_Tuned"
 
 
 def test_label_mapping_env_override(monkeypatch):
