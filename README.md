@@ -9,6 +9,7 @@ Hi, I am Pururaj Chauhan, a B.Tech CSE (Data Science) student. I built this proj
 - **Video** — upload a news video; speech is transcribed (faster-whisper) and on-screen text is read from sampled frames (OpenCV + OCR), then the combined text is classified.
 - **Voice** — record from your microphone in the browser or upload an audio file; speech is transcribed and classified.
 - **Clear output** — verdict card with confidence percentage, REAL/FAKE probability bars, and the extracted text so you can see exactly what was analysed.
+- **Source verification** — after every check, the app searches the web for matching coverage and lists the sources it found (with links), so you can see whether known news outlets reported the same story. It is a cross-check hint, not proof.
 - **Train your own model** — `train.py` fine-tunes `bert-base-uncased` on your own CSV dataset.
 
 ## Architecture
@@ -26,13 +27,14 @@ flowchart TD
 
 ## Model
 
-- Default model: [`chathurab1120/bert-fake-news-detector`](https://huggingface.co/chathurab1120/bert-fake-news-detector) — a fine-tuned `bert-base-uncased` trained on the WELFake dataset. Full credit to its author, **chathurab1120** (MIT licence).
-- Verified label mapping from the model config: **0 = Real, 1 = Fake**.
+- Default model: [`ahmednawaz8813/BERT_Fine_Tuned`](https://huggingface.co/ahmednawaz8813/BERT_Fine_Tuned) — a fine-tuned `bert-base-uncased` trained on a balanced real/fake news dataset. Full credit to its author, **ahmednawaz8813**.
+- Label mapping: **0 = Fake, 1 = Real** (from the model card, confirmed by testing the model on labelled real and fake examples).
+- An earlier default model trained on the WELFake dataset was replaced after testing showed it marked genuine Indian news (for example the ISRO Chandrayaan-3 landing) as FAKE with 99% confidence — a shortcut-learning problem in that training data.
 - The model (about 440 MB) is downloaded automatically on first use and cached.
 - Use a different model with environment variables:
 
 ```bash
-BERT_MODEL_NAME=your/model-name BERT_LABEL_0=REAL BERT_LABEL_1=FAKE streamlit run app.py
+BERT_MODEL_NAME=your/model-name BERT_LABEL_0=FAKE BERT_LABEL_1=REAL streamlit run app.py
 ```
 
 ## Deploy on Streamlit Community Cloud (shareable link)
@@ -124,7 +126,7 @@ python -m pytest tests/ -q
 ## Limitations
 
 - The BERT model predicts from **writing patterns**, not by checking facts against trusted sources. A well-written false story can be marked REAL and an unusual true story can be marked FAKE. Treat the verdict as a signal, not guaranteed truth, and verify important news with reliable sources.
-- The default model was trained mainly on English news (WELFake); other languages and very recent events may score poorly.
+- The default model was trained mainly on English news; other languages and very recent events may score poorly. Short one-line opinions are not news and can score either way — full article text gives the most reliable result.
 - OCR quality depends on image clarity; blurry screenshots extract poor text.
 - Video/voice accuracy depends on audio quality and the Whisper model size.
 - First run downloads models (BERT about 440 MB, Whisper base about 140 MB), so it needs internet and some patience.
@@ -188,6 +190,7 @@ BERT is a language model made by Google. It reads a full sentence and understand
 | `src/ocr.py` | Extracts text from images using Tesseract, with a clear error message if Tesseract is not installed |
 | `src/transcribe.py` | Converts speech to text using faster-whisper, loaded only when needed |
 | `src/video.py` | Extracts audio with ffmpeg, samples frames with OpenCV, combines transcript + frame text |
+| `src/verify.py` | Source verification: searches the web for matching coverage and lists sources with links and a credibility hint |
 | `train.py` | Fine-tunes bert-base-uncased on your own CSV dataset so you can train your own model |
 | `data/sample_data.csv` | A tiny file showing the dataset format for training (not a real training set) |
 | `requirements.txt` | Python libraries needed by the app |
@@ -212,10 +215,10 @@ The model outputs two scores. Softmax converts them into probabilities, for exam
 Each format is first converted to text: images through OCR, voice through speech-to-text, and video through both speech transcription and OCR on frames. After that, everything follows the same text classification path.
 
 **Q: Which dataset and label mapping are used?**
-The default model was fine-tuned on the WELFake dataset. Label 0 means Real and label 1 means Fake, verified from the model config.
+The default model is ahmednawaz8813/BERT_Fine_Tuned, a fine-tuned bert-base-uncased. Label 0 means Fake and label 1 means Real.
 
 **Q: Is the prediction always correct?**
-No. The model judges writing patterns, not facts. It does not search the internet or verify events, so the result is a helpful signal, not a guaranteed fact-check.
+The BERT model itself judges writing patterns, not facts. That is why the app also has a source-verification section: it searches the web for matching coverage on known news outlets and shows the links, so you can cross-check the claim yourself. Neither part alone is a guaranteed fact-check.
 
 **Q: How can you improve this project further?**
 Train on a bigger and more recent dataset, add source-credibility checking, support Hindi news, and combine the text score with image analysis.
