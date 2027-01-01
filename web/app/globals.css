@@ -2,7 +2,7 @@
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 55%, #0ea5e9 130%);
+  background: linear-gradient(160deg, #0f172a 0%, #134e4a 60%, #0f766e 130%);
   min-height: 100vh;
   color: #0f172a;
 }
@@ -19,14 +19,14 @@ body {
   border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 999px;
   padding: 9px 18px; font-weight: 700; cursor: pointer; font-size: 15px;
 }
-.tab.active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.tab.active { background: #0f766e; border-color: #0f766e; color: #fff; }
 textarea, input[type="text"] {
   width: 100%; border: 2px solid #e2e8f0; border-radius: 12px;
   padding: 12px; font-size: 15px; font-family: inherit; margin-bottom: 12px;
 }
 textarea { min-height: 150px; resize: vertical; }
 .btn {
-  background: #1d4ed8; color: #fff; border: none; border-radius: 12px;
+  background: #0f766e; color: #fff; border: none; border-radius: 12px;
   padding: 13px 26px; font-size: 16px; font-weight: 800; cursor: pointer;
 }
 .btn:disabled { opacity: 0.55; cursor: wait; }
