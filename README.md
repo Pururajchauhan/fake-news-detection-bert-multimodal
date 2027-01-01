@@ -132,3 +132,93 @@ python -m pytest tests/ -q
 ## Licence
 
 MIT — see [LICENSE](LICENSE). The default BERT model is credited above and remains under its author's licence.
+
+## The Problem
+
+Fake news spreads fast on social media and messaging apps. It usually does not arrive as plain text — it comes as a screenshot, a forwarded video, or a voice note. A person cannot easily tell whether it is true just by reading it once. This project gives a quick first check: it takes the news in whatever format it arrived, extracts the text, and uses a BERT model to estimate whether the writing looks like real news or fake news.
+
+## What Is BERT, in Simple Words?
+
+BERT is a language model made by Google. It reads a full sentence and understands words from their context — the words before and after them — instead of reading only left to right. During pre-training it learned English from a very large amount of text. After that, it can be fine-tuned (trained a little more) on a specific task. In this project BERT was fine-tuned on labelled real and fake news articles, so it learned the writing patterns that usually separate the two.
+
+## How Each Input Works, Step by Step
+
+**Text**
+1. You paste a headline and article.
+2. The text is cleaned (extra spaces and links removed).
+3. The BERT tokenizer splits the text into tokens (small word pieces) and converts them to numbers.
+4. The BERT model reads the tokens and outputs two scores, one for REAL and one for FAKE.
+5. Softmax converts the scores into probabilities that add up to 100%.
+6. The app shows the higher-probability label as the verdict, with a confidence meter.
+
+**Image**
+1. You upload a screenshot or photo of news.
+2. Tesseract OCR reads the letters in the image and converts them to text.
+3. That extracted text goes through the same BERT steps as above.
+
+**Voice**
+1. You record your voice in the browser or upload an audio file.
+2. The faster-whisper speech-to-text model transcribes the speech into text.
+3. The transcript goes through the same BERT steps.
+
+**Video**
+1. You upload a video file.
+2. ffmpeg extracts the audio track, and faster-whisper transcribes what is spoken.
+3. OpenCV samples frames from the video, and OCR reads any text shown on screen.
+4. Speech text and on-screen text are combined and sent to BERT.
+
+## Tech Stack
+
+| Part | Technology | Why |
+|---|---|---|
+| Web app (main) | Streamlit | Fast to build a data app in pure Python, free hosting on Streamlit Cloud |
+| Classification model | BERT (bert-base-uncased, fine-tuned) via Hugging Face Transformers + PyTorch | Understands sentence context, strong results on text classification |
+| Image text extraction | Tesseract OCR (pytesseract) | Free, works offline |
+| Speech to text | faster-whisper | Lightweight Whisper, runs on CPU |
+| Video processing | ffmpeg + OpenCV | Audio extraction and frame sampling |
+| Training | Hugging Face Trainer + scikit-learn | Standard fine-tuning loop with accuracy/F1 metrics |
+| Web version (optional) | Next.js + tesseract.js + Hugging Face Inference API | Deployable on Vercel serverless |
+
+## What Each File Does
+
+| File | Purpose |
+|---|---|
+| `app.py` | The Streamlit app: four tabs (Text, Image, Video, Voice), verdict card, confidence meter, probability bars, extracted-text preview, sample news, and session history |
+| `src/classifier.py` | Loads the BERT model once (cached), cleans text, tokenizes, runs the model, applies softmax, returns label + probabilities |
+| `src/ocr.py` | Extracts text from images using Tesseract, with a clear error message if Tesseract is not installed |
+| `src/transcribe.py` | Converts speech to text using faster-whisper, loaded only when needed |
+| `src/video.py` | Extracts audio with ffmpeg, samples frames with OpenCV, combines transcript + frame text |
+| `train.py` | Fine-tunes bert-base-uncased on your own CSV dataset so you can train your own model |
+| `data/sample_data.csv` | A tiny file showing the dataset format for training (not a real training set) |
+| `requirements.txt` | Python libraries needed by the app |
+| `packages.txt` | System packages Streamlit Cloud must install (tesseract-ocr, ffmpeg) |
+| `.streamlit/config.toml` | App theme colours and upload size limit |
+| `Dockerfile` | Runs the app in Docker with Tesseract and ffmpeg included |
+| `tests/` | Unit tests for text cleaning and label mapping that run without downloading BERT |
+| `web/` | Optional Next.js version for Vercel deployment |
+
+## Understanding the Project / Viva Points
+
+**Q: What does your project do?**
+It checks whether news looks real or fake. It accepts text, image, video, and voice input, extracts the text from each, and classifies it with a fine-tuned BERT model.
+
+**Q: Why BERT and not simple models like Naive Bayes?**
+BERT understands context. The same word can mean different things in different sentences, and BERT reads the whole sentence together, so it usually gives better accuracy than word-count models.
+
+**Q: How does the model decide REAL or FAKE?**
+The model outputs two scores. Softmax converts them into probabilities, for example REAL 92% and FAKE 8%. The app shows the higher one as the verdict and that probability as the confidence.
+
+**Q: How do image, voice, and video inputs work if BERT only reads text?**
+Each format is first converted to text: images through OCR, voice through speech-to-text, and video through both speech transcription and OCR on frames. After that, everything follows the same text classification path.
+
+**Q: Which dataset and label mapping are used?**
+The default model was fine-tuned on the WELFake dataset. Label 0 means Real and label 1 means Fake, verified from the model config.
+
+**Q: Is the prediction always correct?**
+No. The model judges writing patterns, not facts. It does not search the internet or verify events, so the result is a helpful signal, not a guaranteed fact-check.
+
+**Q: How can you improve this project further?**
+Train on a bigger and more recent dataset, add source-credibility checking, support Hindi news, and combine the text score with image analysis.
+
+**Q: What was the hardest part?**
+Handling four input formats in one app and making heavy models (BERT and Whisper) load lazily and stay cached so the app remains usable on free hosting.
