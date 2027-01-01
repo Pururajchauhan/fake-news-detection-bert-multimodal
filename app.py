@@ -23,7 +23,7 @@ from src.ocr import OCRUnavailableError, extract_text_from_image
 from src.transcribe import TranscriptionUnavailableError, transcribe_audio_bytes
 from src.video import VideoProcessingError, extract_text_from_video, save_uploaded_video
 
-st.set_page_config(page_title="Fake News Detection with BERT", page_icon="📰", layout="centered")
+st.set_page_config(page_title="Fake News Detection with BERT", layout="centered")
 
 st.markdown(
     """
@@ -39,10 +39,10 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.title("📰 Fake News Detection with BERT")
+st.title("Fake News Detection with BERT")
 st.caption(
-    "Check whether news looks REAL or FAKE from text, an image, a video, or voice. "
-    "Powered by a fine-tuned BERT model."
+    "Paste news text, or upload an image, video, or voice recording. "
+    "A fine-tuned BERT model will tell you whether it looks REAL or FAKE."
 )
 
 
@@ -60,9 +60,9 @@ def show_verdict(text: str, source_label: str):
         return
 
     css_class = "verdict-real" if result.label == "REAL" else "verdict-fake"
-    icon = "✅" if result.label == "REAL" else "🚨"
+    icon = ""
     st.markdown(
-        f'<div class="{css_class}"><p class="verdict-title">{icon} {result.label} NEWS</p>'
+        f'<div class="{css_class}"><p class="verdict-title">{result.label} NEWS</p>'
         f'<p class="verdict-sub">Confidence: {result.confidence * 100:.1f}%</p></div>',
         unsafe_allow_html=True,
     )
@@ -80,7 +80,7 @@ def show_verdict(text: str, source_label: str):
 
 
 tab_text, tab_image, tab_video, tab_voice = st.tabs(
-    ["✍️ Text", "🖼️ Image", "🎬 Video", "🎤 Voice"]
+    ["Text", "Image", "Video", "Voice"]
 )
 
 with tab_text:
