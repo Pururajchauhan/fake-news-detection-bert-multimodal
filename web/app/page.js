@@ -282,8 +282,8 @@ export default function Home() {
 
       <p className="footer">
         Built by Pururaj Chauhan. BERT model credit:
-        chathurab1120/bert-fake-news-detector (fine-tuned bert-base-uncased on the
-        WELFake dataset; label 0 = Real, 1 = Fake).
+        ahmednawaz8813/BERT_Fine_Tuned (fine-tuned bert-base-uncased;
+        label 0 = Fake, 1 = Real).
       </p>
     </main>
   );
