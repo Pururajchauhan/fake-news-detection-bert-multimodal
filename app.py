@@ -46,6 +46,24 @@ st.caption(
 )
 
 
+SAMPLES = {
+    "Sample 1: Regular news report": (
+        "The city council approved the new annual budget on Tuesday after a long "
+        "public meeting. Officials said the budget focuses on road repairs, water "
+        "supply, and school maintenance, and the detailed report has been published "
+        "on the council website for residents to read."
+    ),
+    "Sample 2: Sensational claim": (
+        "SHOCKING secret that doctors do not want you to know! This one miracle "
+        "drink cures every disease overnight and makes you rich in seven days. "
+        "Share this message with everyone before it gets deleted forever!!!"
+    ),
+}
+
+if "history" not in st.session_state:
+    st.session_state.history = []
+
+
 def show_verdict(text: str, source_label: str):
     if not text or len(text.strip()) < 10:
         st.warning("Not enough text could be extracted to classify. Please try clearer input.")
@@ -53,8 +71,13 @@ def show_verdict(text: str, source_label: str):
     with st.expander(f"Extracted text ({source_label})", expanded=True):
         st.write(text)
     try:
-        with st.spinner("BERT is analysing the news... (first run downloads the model)"):
+        with st.status("Checking this news...", expanded=True) as status:
+            st.write("Step 1: Text received from", source_label)
+            st.write("Step 2: Cleaning the text and splitting it into BERT tokens")
+            st.write("Step 3: Running the BERT model (first run downloads the model)")
             result = classify_text(text)
+            st.write("Step 4: Converting model scores to probabilities with softmax")
+            status.update(label="Check complete", state="complete", expanded=False)
     except (RuntimeError, ValueError) as exc:
         st.error(str(exc))
         return
@@ -77,6 +100,15 @@ def show_verdict(text: str, source_label: str):
         "writing patterns, not a guaranteed fact-check. Always verify important news "
         "with trusted sources."
     )
+    st.session_state.history.insert(
+        0,
+        {
+            "source": source_label,
+            "label": result.label,
+            "confidence": f"{result.confidence * 100:.1f}%",
+            "text": text[:120] + ("..." if len(text) > 120 else ""),
+        },
+    )
 
 
 tab_text, tab_image, tab_video, tab_voice = st.tabs(
@@ -84,8 +116,15 @@ tab_text, tab_image, tab_video, tab_voice = st.tabs(
 )
 
 with tab_text:
+    sample_name = st.selectbox(
+        "Try a sample first (optional)", ["Write my own"] + list(SAMPLES.keys())
+    )
     headline = st.text_input("News headline (optional)")
-    article = st.text_area("Paste the news text here", height=180)
+    article = st.text_area(
+        "Paste the news text here",
+        height=180,
+        value=SAMPLES.get(sample_name, ""),
+    )
     if st.button("Check News", key="check_text", type="primary"):
         show_verdict(f"{headline}. {article}".strip(". "), "typed text")
 
@@ -144,6 +183,11 @@ with tab_voice:
                 show_verdict(transcript, "voice transcript")
             except TranscriptionUnavailableError as exc:
                 st.error(str(exc))
+
+if st.session_state.history:
+    st.divider()
+    st.subheader("History of checks in this session")
+    st.table(st.session_state.history)
 
 st.divider()
 st.caption(
