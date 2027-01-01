@@ -1,11 +1,17 @@
 """BERT-based fake news classifier.
 
-Default model: chathurab1120/bert-fake-news-detector
-(a fine-tuned bert-base-uncased model trained on the WELFake dataset).
-Verified label mapping from the model config (id2label):
-    0 -> Real
-    1 -> Fake
-Model credit: https://huggingface.co/chathurab1120/bert-fake-news-detector
+Default model: ahmednawaz8813/BERT_Fine_Tuned
+(a fine-tuned bert-base-uncased model trained on a balanced real/fake
+news dataset). Label mapping from the model card, confirmed by testing
+the model on labelled real and fake examples:
+    0 -> Fake
+    1 -> Real
+Model credit: https://huggingface.co/ahmednawaz8813/BERT_Fine_Tuned
+
+Note: an earlier default (chathurab1120/bert-fake-news-detector, trained
+on WELFake) was replaced because it marked genuine Indian news such as
+the ISRO Chandrayaan-3 landing as FAKE with 99% confidence - a known
+shortcut-learning problem with WELFake-style training data.
 """
 
 from __future__ import annotations
@@ -14,12 +20,12 @@ import os
 import re
 from dataclasses import dataclass
 
-DEFAULT_MODEL_NAME = "chathurab1120/bert-fake-news-detector"
+DEFAULT_MODEL_NAME = "ahmednawaz8813/BERT_Fine_Tuned"
 
-# Verified from the default model's config.json (id2label).
+# Label mapping of the default model (see docstring above).
 # If you switch models with BERT_MODEL_NAME, also set BERT_LABEL_0 / BERT_LABEL_1
 # to match that model's own label mapping.
-DEFAULT_ID2LABEL = {0: "REAL", 1: "FAKE"}
+DEFAULT_ID2LABEL = {0: "FAKE", 1: "REAL"}
 
 
 def clean_text(text: str) -> str:
