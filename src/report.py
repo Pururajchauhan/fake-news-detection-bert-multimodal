@@ -27,7 +27,7 @@ def _report_lines(data: dict) -> list[str]:
         "patterns, not a guaranteed fact-check. Always verify important news "
         "with trusted sources.",
         "Built by Pururaj Chauhan. BERT model credit: "
-        "chathurab1120/bert-fake-news-detector.",
+        "ahmednawaz8813/BERT_Fine_Tuned.",
     ]
 
 
