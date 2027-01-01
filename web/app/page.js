@@ -3,10 +3,10 @@
 import { useRef, useState } from "react";
 
 const TABS = [
-  { id: "text", label: "✍️ Text" },
-  { id: "image", label: "🖼️ Image" },
-  { id: "video", label: "🎬 Video" },
-  { id: "voice", label: "🎤 Voice" },
+  { id: "text", label: "Text" },
+  { id: "image", label: "Image" },
+  { id: "video", label: "Video" },
+  { id: "voice", label: "Voice" },
 ];
 
 async function ocrImage(source) {
@@ -134,7 +134,7 @@ export default function Home() {
   return (
     <main className="wrap">
       <div className="hero">
-        <h1>📰 Fake News Detection with BERT</h1>
+        <h1>Fake News Detection with BERT</h1>
         <p>
           Check whether news looks REAL or FAKE from text, an image, a video, or your
           voice — powered by a fine-tuned BERT model.
@@ -236,12 +236,12 @@ export default function Home() {
               is available in the Python version of this project.
             </p>
             <button className="btn" disabled={!!busy || listening} onClick={startVoice}>
-              {listening ? "🎙️ Listening... speak now" : "🎤 Start Voice Recording"}
+              {listening ? "Listening... speak now" : "Start Voice Recording"}
             </button>
           </div>
         )}
 
-        {busy && <p className="note" style={{ marginTop: 16 }}>⏳ {busy}</p>}
+        {busy && <p className="note" style={{ marginTop: 16 }}>{busy}</p>}
         {error && <div className="error">{error}</div>}
 
         {extracted && (
@@ -255,7 +255,7 @@ export default function Home() {
         {result && (
           <div className={"verdict " + (result.label === "REAL" ? "real" : "fake")}>
             <h2>
-              {result.label === "REAL" ? "✅" : "🚨"} {result.label} NEWS
+              {result.label} NEWS
             </h2>
             <div>Confidence: {(result.confidence * 100).toFixed(1)}%</div>
             {["REAL", "FAKE"].map((label) => (
