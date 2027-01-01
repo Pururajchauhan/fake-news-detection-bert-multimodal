@@ -31,3 +31,46 @@ def test_label_mapping_env_override(monkeypatch):
     monkeypatch.setenv("BERT_LABEL_0", "fake")
     monkeypatch.setenv("BERT_LABEL_1", "real")
     assert get_id2label() == {0: "FAKE", 1: "REAL"}
+
+
+def test_hindi_detection():
+    from src.translate import detect_hindi_or_hinglish
+
+    assert detect_hindi_or_hinglish("यह एक बड़ी खबर है जो आज सामने आई है")
+    assert detect_hindi_or_hinglish("bhai ye khabar sach hai kya, sarkar ne kuch kaha hai")
+    assert not detect_hindi_or_hinglish("The government announced a new policy on Tuesday.")
+
+
+def test_credibility_hint():
+    from src.credibility import credibility_hint
+
+    assert "BBC" in credibility_hint(domain="www.bbc.com")
+    assert "not in the built-in list" in credibility_hint(domain="random-blog.example")
+
+
+def test_baseline_predict():
+    import pytest
+
+    pytest.importorskip("sklearn")
+    from src.baseline import baseline_predict
+
+    result = baseline_predict("SHOCKING secret cure doctors hide from you, share now!!!")
+    assert result["label"] in ("REAL", "FAKE")
+    assert 0.0 <= result["confidence"] <= 1.0
+
+
+def test_report_generation():
+    from src.report import make_report
+
+    data, name, mime = make_report(
+        {
+            "input_type": "typed text",
+            "text": "Sample news text for the report.",
+            "label": "REAL",
+            "confidence": 0.9,
+            "probabilities": {"REAL": 0.9, "FAKE": 0.1},
+            "model": "test-model",
+        }
+    )
+    assert len(data) > 100
+    assert name.endswith((".pdf", ".txt"))
