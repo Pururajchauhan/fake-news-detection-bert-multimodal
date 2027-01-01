@@ -1,6 +1,6 @@
 # Fake News Detection with BERT (Multimodal)
 
-A fresh, complete Fake News Detection project by **Pururaj Chauhan** that tells whether news looks **REAL** or **FAKE** using a fine-tuned **BERT** model — and it accepts news in four formats: **text, image, video, and voice**.
+Hi, I am Pururaj Chauhan, a B.Tech CSE (Data Science) student. I built this project to check whether a piece of news looks **REAL** or **FAKE** using a fine-tuned **BERT** model. Most fake news tools only take text, but in real life news reaches us as screenshots, videos, and voice notes, so this app accepts all four formats: **text, image, video, and voice**.
 
 ## Features
 
