@@ -27,6 +27,7 @@ from src.credibility import credibility_hint
 from src.report import make_report
 from src.translate import translate_to_english
 from src.url_extract import URLFetchError, extract_article
+from src.verify import verify_sources
 
 st.set_page_config(page_title="Fake News Detection with BERT", layout="centered")
 
@@ -114,6 +115,31 @@ def show_verdict(text: str, source_label: str, domain: str = ""):
     hint = credibility_hint(domain=domain, text=text)
     if hint:
         st.info(hint)
+
+    st.write("**Source verification**")
+    st.caption(
+        "Cross-checking this claim against coverage on the web. This is a "
+        "hint to help you verify, not proof by itself."
+    )
+    try:
+        with st.spinner("Searching for matching coverage..."):
+            verification = verify_sources(text_to_classify)
+    except Exception:
+        verification = None
+    if verification and verification["matches"]:
+        if verification["known_count"]:
+            st.success(verification["summary"])
+        else:
+            st.warning(verification["summary"])
+        for match in verification["matches"]:
+            source_name = match.known_source or match.domain
+            st.markdown(f"- [{match.title}]({match.url}) — {source_name}")
+            if match.snippet:
+                st.caption(match.snippet[:220])
+    elif verification:
+        st.warning(verification["summary"])
+    else:
+        st.caption("Source verification could not run right now.")
 
     st.write("**Model comparison**")
     col_bert, col_base = st.columns(2)
@@ -258,6 +284,6 @@ if st.session_state.history:
 
 st.divider()
 st.caption(
-    "Built by Pururaj Chauhan. BERT model credit: chathurab1120/bert-fake-news-detector "
-    "(fine-tuned bert-base-uncased on the WELFake dataset; label 0 = Real, 1 = Fake)."
+    "Built by Pururaj Chauhan. BERT model credit: ahmednawaz8813/BERT_Fine_Tuned "
+    "(fine-tuned bert-base-uncased; label 0 = Fake, 1 = Real)."
 )
