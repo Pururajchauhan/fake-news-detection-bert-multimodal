@@ -5,8 +5,8 @@ version in the repository root runs BERT and Whisper locally; this Next.js app i
 built for Vercel serverless hosting:
 
 - **Text** — classified through a Next.js API route calling the Hugging Face
-  Inference API for `chathurab1120/bert-fake-news-detector`
-  (verified label mapping: 0 = Real, 1 = Fake; credit to the model author).
+  Inference API for `ahmednawaz8813/BERT_Fine_Tuned`
+  (label mapping: 0 = Fake, 1 = Real; credit to the model author).
 - **Image** — OCR in the browser with tesseract.js, then classification.
 - **Video** — frames are extracted in the browser with canvas and OCR'd with
   tesseract.js. Full speech transcription of video files runs in the Python version.
