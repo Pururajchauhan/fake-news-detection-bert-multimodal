@@ -222,3 +222,26 @@ Train on a bigger and more recent dataset, add source-credibility checking, supp
 
 **Q: What was the hardest part?**
 Handling four input formats in one app and making heavy models (BERT and Whisper) load lazily and stay cached so the app remains usable on free hosting.
+
+## Extra Features
+
+- **News URL checker** — paste a news article link; the app fetches the page, extracts the title and main article text (requests + BeautifulSoup), shows a preview, and classifies it. If a site blocks automated access, the app shows a clear error and you can paste the text manually.
+- **Downloadable report** — after every check you can download a PDF report (reportlab; plain text if reportlab is missing) with input type, extracted text, verdict, confidence, probabilities, date/time, model name, and disclaimer.
+- **Model comparison** — every result also shows a TF-IDF + Logistic Regression baseline verdict next to BERT. The baseline only counts words and is trained on a small built-in sample set, so it is weaker. BERT reads the full sentence with context, which is why its verdict is the main result. The baseline is never presented as BERT.
+- **Hindi / Hinglish support** — if the input is Hindi (Devanagari) or Hinglish (Hindi written in English letters), the app detects it and translates it to English with deep-translator before sending it to BERT, showing both the original and translated text. Translation needs internet; if it fails, the original text is classified and the app warns that the result may be less reliable, because BERT was trained on English news.
+- **Source credibility hint** — for URL checks, the app compares the domain with a small built-in list of well-known outlets (BBC, Reuters, The Hindu, PIB, and similar) and shows a hint. It is only a hint, not a verdict: a known outlet can still be wrong and an unknown source can still be right.
+- **Sample news, processing steps, and history** — try built-in sample news, watch the checking steps, and see your session history of checks with verdicts.
+
+### Extra viva points
+
+**Q: Why did you add a TF-IDF baseline?**
+To compare a classical word-count model with BERT on the same input. It shows clearly why context-aware models like BERT are stronger for this task.
+
+**Q: How does the URL checker work?**
+It downloads the article page, removes menus and scripts, collects the main paragraphs, and sends that text to BERT. Some sites block bots, so error handling and a manual paste option are included.
+
+**Q: How do you handle Hindi news?**
+The app detects Devanagari or Hinglish, translates it to English, and then classifies it, because the BERT model was trained on English news. Translation quality is a limitation.
+
+**Q: What is the credibility hint?**
+A small list of well-known outlets used only as a hint about the source. The final verdict always comes from the BERT model, not from the source list.
