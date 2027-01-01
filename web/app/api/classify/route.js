@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 
 // Same BERT model as the Python app.
-// Verified label mapping from the model config (id2label): 0 = Real, 1 = Fake.
-// Model credit: https://huggingface.co/chathurab1120/bert-fake-news-detector
-const MODEL = process.env.BERT_MODEL_NAME || "chathurab1120/bert-fake-news-detector";
+// Label mapping: 0 = Fake, 1 = Real (model card, confirmed by testing).
+// Model credit: https://huggingface.co/ahmednawaz8813/BERT_Fine_Tuned
+const MODEL = process.env.BERT_MODEL_NAME || "ahmednawaz8813/BERT_Fine_Tuned";
 const HF_URLS = [
   `https://router.huggingface.co/hf-inference/models/${MODEL}`,
   `https://api-inference.huggingface.co/models/${MODEL}`,
@@ -11,8 +11,8 @@ const HF_URLS = [
 
 function normaliseLabel(label) {
   const value = String(label || "").toLowerCase();
-  if (value.includes("fake") || value === "label_1" || value === "1") return "FAKE";
-  if (value.includes("real") || value === "label_0" || value === "0") return "REAL";
+  if (value.includes("fake") || value === "label_0" || value === "0") return "FAKE";
+  if (value.includes("real") || value === "label_1" || value === "1") return "REAL";
   return null;
 }
 
